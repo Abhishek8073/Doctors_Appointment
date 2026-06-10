@@ -1,6 +1,7 @@
 import {
 	getAllAppointmentsService,
 	getAppointmentsByDoctorIdService,
+	getAppointmentsByPatientIdService,
 	getAppointmentByIdService,
 	createAppointmentService,
 	updateAppointmentService,
@@ -31,6 +32,31 @@ const getAppointmentsByDoctorIdController = async (req, res) => {
 		res.status(200).json(appointments);
 	} catch (error) {
 		res.status(500).json({ message: "Failed to fetch doctor appointments", error: error.message });
+	}
+};
+
+const getAppointmentsByPatientIdController = async (req, res) => {
+	try {
+		const { patientId } = req.params;
+
+		if (req.user.role === "doctor") {
+			return res.status(403).json({
+				message: "Authorization failed",
+				error: "Doctors should use the doctor appointments endpoint",
+			});
+		}
+
+		if (req.user.role === "patient" && req.user.id !== patientId) {
+			return res.status(403).json({
+				message: "Authorization failed",
+				error: "Patients can only view their own appointments",
+			});
+		}
+
+		const appointments = await getAppointmentsByPatientIdService(patientId);
+		res.status(200).json(appointments);
+	} catch (error) {
+		res.status(500).json({ message: "Failed to fetch patient appointments", error: error.message });
 	}
 };
 
@@ -84,6 +110,7 @@ const deleteAppointmentController = async (req, res) => {
 export {
 	getAllAppointmentsController,
 	getAppointmentsByDoctorIdController,
+	getAppointmentsByPatientIdController,
 	getAppointmentByIdController,
 	createAppointmentController,
 	updateAppointmentController,

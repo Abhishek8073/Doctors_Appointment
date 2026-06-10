@@ -2,6 +2,7 @@ import {Router} from "express";
 import {
 	getAllAppointmentsController,
 	getAppointmentsByDoctorIdController,
+	getAppointmentsByPatientIdController,
 	getAppointmentByIdController,
 	createAppointmentController,
 	updateAppointmentController,
@@ -22,6 +23,9 @@ appointmentRouter.get("/", verifyAdmin, getAllAppointmentsController);
 
 // GET /appointments/doctor/:doctorId - Get all appointments for a specific doctor (doctor/admin)
 appointmentRouter.get("/doctor/:doctorId", verifyDoctorOrAdmin, getAppointmentsByDoctorIdController);
+
+// GET /appointments/patient/:patientId - Get all appointments for a specific patient (patient/admin)
+appointmentRouter.get("/patient/:patientId", verifyAuthenticatedUser, getAppointmentsByPatientIdController);
 
 // GET /appointments/:id - Get a specific appointment by ID
 appointmentRouter.get("/:id", verifyAuthenticatedUser, getAppointmentByIdController);

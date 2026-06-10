@@ -48,11 +48,22 @@ const validateRegisterBody = (req, res, next) => {
 		});
 	}
 
-	if (role !== "patient" && role !== "doctor") {
+	if (role !== "patient" && role !== "doctor" && role !== "admin") {
 		return res.status(400).json({
 			message: "Invalid request body",
-			error: "role must be either patient or doctor"
+			error: "role must be patient, doctor, or admin"
 		});
+	}
+
+	if (role === "admin") {
+		if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
+			return res.status(400).json({
+				message: "Invalid request body",
+				error: "name, email, and password are required for admin registration"
+			});
+		}
+
+		return next();
 	}
 
 	if (

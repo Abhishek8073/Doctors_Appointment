@@ -1,4 +1,4 @@
-import { adminLoginService, loginService, registerDoctorService, registerPatientService } from "../service/authService.js";
+import { adminLoginService, loginService, registerAdminService, registerDoctorService, registerPatientService } from "../service/authService.js";
 
 const loginController = async (req, res) => {
     try {
@@ -31,6 +31,9 @@ const regsiterController = async (req, res) => {
             res.status(201).json(result);
         } else if (role === "doctor") {
             const result = await registerDoctorService(data);
+            res.status(201).json(result);
+        } else if (role === "admin") {
+            const result = await registerAdminService(data);
             res.status(201).json(result);
         } else {
             res.status(400).json({ message: "Invalid role specified" });

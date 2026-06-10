@@ -5,6 +5,54 @@ import Patient from "../model/patientModel.js";
 import Doctor from "../model/doctorModel.js";
 import Admin from "../model/adminModel.js";
 
+const getUserId = (user) => user._id.toString();
+
+const toSafeUser = (user, role) => {
+    const { password, __v, ...safeUser } = user.toObject();
+    const userId = getUserId(user);
+
+    return {
+        ...safeUser,
+        _id: userId,
+        id: userId,
+        role,
+    };
+};
+
+const buildAuthResponse = (user, role, message) => {
+    const userId = getUserId(user);
+    const token = jwt.sign({ id: userId, role }, process.env.JWT_SECRET, { expiresIn: "1h" });
+    const response = {
+        message,
+        token,
+        role,
+        userId,
+        user: toSafeUser(user, role),
+    };
+
+    if (role === "doctor") {
+        response.doctorId = userId;
+    } else if (role === "patient") {
+        response.patientId = userId;
+    } else if (role === "admin") {
+        response.adminId = userId;
+    }
+
+    return response;
+};
+
+const passwordMatches = async (plainPassword, storedPassword) => {
+    if (!storedPassword) {
+        return false;
+    }
+
+    const isBcryptHash = /^\$2[aby]\$/.test(storedPassword);
+    if (isBcryptHash) {
+        return bcrypt.compare(plainPassword, storedPassword);
+    }
+
+    return plainPassword === storedPassword;
+};
 
 const registerPatientService = async (patientData) => {
     try {
@@ -22,7 +70,7 @@ const registerPatientService = async (patientData) => {
         const newPatient = new Patient(patientData);
         await newPatient.save();
 
-        return { message: "Patient registered successfully" };
+        return buildAuthResponse(newPatient, "patient", "Patient registered successfully");
     } catch (error) {
         throw error;
     }
@@ -44,7 +92,29 @@ const registerDoctorService = async (doctorData) => {
         const newDoctor = new Doctor(doctorData);
         await newDoctor.save();
 
-        return { message: "Doctor registered successfully" };
+        return buildAuthResponse(newDoctor, "doctor", "Doctor registered successfully");
+    } catch (error) {
+        throw error;
+    }
+};
+
+const registerAdminService = async (adminData) => {
+    try {
+        const existingAdmin = await Admin.findOne({ email: adminData.email });
+        if (existingAdmin) {
+            throw new Error("Email already in use");
+        }
+
+        const hashedPassword = await bcrypt.hash(adminData.password, 10);
+        const newAdmin = new Admin({
+            name: adminData.name,
+            email: adminData.email,
+            password: hashedPassword,
+            role: "admin",
+        });
+        await newAdmin.save();
+
+        return buildAuthResponse(newAdmin, "admin", "Admin registered successfully");
     } catch (error) {
         throw error;
     }
@@ -69,31 +139,12 @@ const loginService = async (email, password, role) => {
         }
 
         // Compare passwords
-        const isMatch = await bcrypt.compare(password, user.password);
+        const isMatch = await passwordMatches(password, user.password);
         if (!isMatch) {
             throw new Error("Invalid credentials");
         }
 
-        // Generate JWT token
-        const token = jwt.sign({ id: user._id, role }, process.env.JWT_SECRET, { expiresIn: "1h" });
-
-        const userId = user._id.toString();
-        const response = {
-            message: "User logged in successfully",
-            token,
-            role,
-            userId,
-        };
-
-        if (role === "doctor") {
-            response.doctorId = userId;
-        } else if (role === "patient") {
-            response.patientId = userId;
-        } else if (role === "admin") {
-            response.adminId = userId;
-        }
-
-        return response;
+        return buildAuthResponse(user, role, "User logged in successfully");
     } catch (error) {
         throw error;
     }
@@ -109,28 +160,15 @@ const adminLoginService = async (email, password) => {
             throw new Error("User not found");
         }
 
-        // const isMatch = await bcrypt.compare(password, user.password);
-        if(password !== user.password) {
+        const isMatch = await passwordMatches(password, user.password);
+        if (!isMatch) {
             throw new Error("Invalid credentials");
         }
-        // if (!isMatch) {
-        // //     throw new Error("Invalid credentials");
-        // }
 
-        const role = "admin";
-        const token = jwt.sign({ id: user._id, role }, process.env.JWT_SECRET, { expiresIn: "1h" });
-        const userId = user._id.toString();
-
-        return {
-            message: "User logged in successfully",
-            token,
-            role,
-            userId,
-            adminId: userId,
-        };
+        return buildAuthResponse(user, "admin", "User logged in successfully");
     } catch (error) {
         throw error;
     }
 };
 
-export { registerPatientService, registerDoctorService, loginService, adminLoginService };
+export { registerPatientService, registerDoctorService, registerAdminService, loginService, adminLoginService };

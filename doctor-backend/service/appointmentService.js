@@ -21,6 +21,17 @@ const getAppointmentsByDoctorIdService = async (doctorId) => {
     }
 };
 
+const getAppointmentsByPatientIdService = async (patientId) => {
+    try {
+        const appointments = await Appointment.find({ patientId })
+            .populate("doctorId", "name email contactNumber specialization experience address")
+            .sort({ appointmentDate: 1, createdAt: -1 });
+        return appointments;
+    } catch (error) {
+        throw error;
+    }
+};
+
 const getAppointmentByIdService = async (id) => {
     try {
         const appointment = await Appointment.findById(id);
@@ -70,6 +81,7 @@ const deleteAppointmentService = async (id) => {
 export {
     getAllAppointmentsService,
     getAppointmentsByDoctorIdService,
+    getAppointmentsByPatientIdService,
     getAppointmentByIdService,
     createAppointmentService,
     updateAppointmentService,

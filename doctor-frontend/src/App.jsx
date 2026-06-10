@@ -1,29 +1,75 @@
-import { Routes, Route } from 'react-router-dom'
-import Login from './pages/Login'
-import SignUp from './pages/SignUp'
-import DoctorListing from './pages/patient/doctorListing'
-import AppointmnentPage from './pages/patient/AppointmnentPage'
-import ConfirmationPage from './pages/patient/confirmationPage'
-import Profile from './pages/patient/profile'
-import AppointmentDashbaord from './pages/doctor/AppointmentDashbaord'
-import DoctorProfile from './pages/doctor/profile'
+import { useMemo, useState } from 'react';
+import { AuthProvider, useAuth } from './AuthContext';
+import AppointmentsList from './AppointmentsList';
+import DoctorDashboard from './DoctorDashboard';
+import HomePage from './HomePage';
+import LoginForm from './LoginForm';
+import PatientDashboard from './PatientDashboard';
+import RegisterForm from './RegisterForm';
+import ToastViewport from './ToastViewport';
 
-const App = () => {
+function AppShell() {
+  const { isAuthenticated, user, logout } = useAuth();
+  const defaultPage = user?.role === 'doctor' ? 'doctor-dashboard' : 'patient-dashboard';
+  const [currentPage, setCurrentPage] = useState('home');
+
+  const page = useMemo(() => {
+    if (!isAuthenticated) {
+      return ['login', 'register'].includes(currentPage) ? currentPage : 'home';
+    }
+
+    if (['home', 'login', 'register'].includes(currentPage)) {
+      return defaultPage;
+    }
+
+    return currentPage;
+  }, [currentPage, defaultPage, isAuthenticated]);
+
+  const handleAuthSuccess = (authUser) => {
+    setCurrentPage(authUser?.role === 'doctor' ? 'doctor-dashboard' : 'patient-dashboard');
+  };
+
+  const handleLogout = () => {
+    logout();
+    setCurrentPage('home');
+  };
+
   return (
-    <div>
-        <Routes>
-          <Route path="/" element={<h1>Doctor's Appointment application</h1>} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<SignUp />} />
-          <Route path="/patient/doctors" element={<DoctorListing />} />
-          <Route path="/patient/appointment" element={<AppointmnentPage />} />
-          <Route path="/patient/confirmation" element={<ConfirmationPage />} />
-          <Route path="/patient/profile" element={<Profile />} />
-          <Route path="/doctor/appointments" element={<AppointmentDashbaord />} />
-          <Route path="/doctor/profile" element={<DoctorProfile />} />
-        </Routes>
-    </div>
-  )
+    <>
+      <ToastViewport />
+
+      {page === 'home' && <HomePage onNavigate={setCurrentPage} />}
+      {page === 'login' && (
+        <LoginForm
+          onLoginSuccess={handleAuthSuccess}
+          onBack={() => setCurrentPage('home')}
+          onShowRegister={() => setCurrentPage('register')}
+        />
+      )}
+      {page === 'register' && (
+        <RegisterForm
+          onRegisterSuccess={handleAuthSuccess}
+          onBack={() => setCurrentPage('home')}
+          onShowLogin={() => setCurrentPage('login')}
+        />
+      )}
+      {page === 'patient-dashboard' && (
+        <PatientDashboard onNavigate={setCurrentPage} onLogout={handleLogout} />
+      )}
+      {page === 'doctor-dashboard' && (
+        <DoctorDashboard onNavigate={setCurrentPage} onLogout={handleLogout} />
+      )}
+      {page === 'appointments' && <AppointmentsList onNavigate={setCurrentPage} onLogout={handleLogout} />}
+    </>
+  );
 }
 
-export default App
+function App() {
+  return (
+    <AuthProvider>
+      <AppShell />
+    </AuthProvider>
+  );
+}
+
+export default App;

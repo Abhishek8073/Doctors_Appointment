@@ -1,158 +1,71 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-	--bg: #f4f7fb;
-	--bg-soft: #edf2f8;
-	--surface: #ffffff;
-	--line: #d5dfeb;
-	--text: #253247;
-	--text-strong: #0f1a2c;
-	--muted: #607089;
-	--primary: #0d9488;
-	--primary-strong: #0f766e;
-	--focus: rgba(13, 148, 136, 0.22);
-	color-scheme: light;
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  color: #123047;
+  background: #f7fbff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-*,
-*::before,
-*::after {
-	box-sizing: border-box;
+@layer base {
+  * {
+    @apply box-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply m-0 bg-[#f7fbff] text-slate-900;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
 }
 
-html,
-body,
-#root {
-	min-height: 100%;
-}
+@layer components {
+  .font-heading {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
 
-body {
-	margin: 0;
-	font-family: "Plus Jakarta Sans", "Segoe UI", "Helvetica Neue", sans-serif;
-	line-height: 1.55;
-	color: var(--text);
-	background:
-		radial-gradient(1200px circle at 10% -10%, rgba(13, 148, 136, 0.18), transparent 50%),
-		radial-gradient(900px circle at 90% 10%, rgba(6, 95, 70, 0.14), transparent 50%),
-		linear-gradient(180deg, #f8fbff 0%, var(--bg) 42%, var(--bg-soft) 100%);
-	-webkit-font-smoothing: antialiased;
-	text-rendering: optimizeLegibility;
-}
+  .section-kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.28em] text-sky-700;
+  }
 
-#root {
-	min-height: 100dvh;
-}
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#0ea5e9,#14b8a6)] px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-20px_rgba(14,165,233,0.45)] disabled:cursor-not-allowed disabled:opacity-60;
+  }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-	margin: 0 0 0.5rem;
-	line-height: 1.18;
-	color: var(--text-strong);
-	font-family: "Fraunces", Georgia, serif;
-	letter-spacing: -0.015em;
-}
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-full border border-sky-100 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition-all duration-200 hover:border-sky-200 hover:bg-sky-50 hover:text-slate-950;
+  }
 
-p {
-	margin: 0 0 1rem;
-}
+  .btn-danger {
+    @apply inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60;
+  }
 
-a {
-	color: var(--primary);
-	text-decoration: none;
-	transition: color 0.2s ease;
-}
+  .form-label {
+    @apply mb-2 block text-sm font-semibold text-slate-700;
+  }
 
-a:hover {
-	color: var(--primary-strong);
-}
+  .input-shell {
+    @apply flex items-center gap-3 rounded-[22px] border border-sky-100 bg-white px-4 py-3 transition-all duration-200 focus-within:border-sky-400 focus-within:ring-4 focus-within:ring-sky-100;
+  }
 
-img,
-svg,
-video,
-canvas {
-	display: block;
-	max-width: 100%;
-}
+  .form-input {
+    @apply w-full border-0 bg-transparent p-0 text-slate-900 outline-none placeholder:text-slate-400;
+  }
 
-button,
-input,
-select,
-textarea {
-	font: inherit;
-	color: inherit;
-}
-
-button {
-	border: 0;
-	border-radius: 0.75rem;
-	padding: 0.62rem 1rem;
-	background: linear-gradient(135deg, var(--primary), var(--primary-strong));
-	color: #fff;
-	font-weight: 700;
-	cursor: pointer;
-	box-shadow: 0 10px 22px -16px rgba(15, 118, 110, 0.8);
-	transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-}
-
-button:hover {
-	transform: translateY(-1px);
-	box-shadow: 0 14px 26px -18px rgba(15, 118, 110, 0.9);
-}
-
-button:active {
-	transform: translateY(0);
-}
-
-button:disabled {
-	opacity: 0.62;
-	cursor: not-allowed;
-}
-
-input,
-select,
-textarea {
-	width: 100%;
-	padding: 0.68rem 0.85rem;
-	border-radius: 0.72rem;
-	border: 1px solid var(--line);
-	background: var(--surface);
-	transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-input::placeholder,
-textarea::placeholder {
-	color: #8a98ab;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-	outline: none;
-	border-color: var(--primary);
-	box-shadow: 0 0 0 4px var(--focus);
-}
-
-hr {
-	border: 0;
-	border-top: 1px solid var(--line);
-}
-
-::selection {
-	background: rgba(13, 148, 136, 0.2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.01ms !important;
-		scroll-behavior: auto !important;
-	}
+  .form-error {
+    @apply mt-2 text-sm text-rose-600;
+  }
 }
